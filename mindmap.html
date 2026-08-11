@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RYC Career Map · 职业规划思维导图</title>
+<style>
+  :root{
+    --bg:#0d0d12; --panel:#16161f; --panel2:#1d1d29; --line:#2a2a3a;
+    --txt:#e8e8f0; --sub:#9a9ab0; --dim:#6a6a80;
+    --gold:#d4af6a; --gold2:#f0d9a8;
+    --c1:#7c9fff; --c2:#b48cff; --c3:#ff9f6e; --c4:#5fd8a8; --c5:#ff7c9c;
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.55;padding:0 0 60px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  /* ---------- Header ---------- */
+  header{padding:56px 0 34px;border-bottom:1px solid var(--line);background:radial-gradient(1200px 400px at 50% -100px,rgba(212,175,106,.10),transparent 70%)}
+  .kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:12px}
+  h1{font-size:40px;font-weight:700;letter-spacing:-.02em;margin-bottom:10px}
+  .tagline{font-size:16px;color:var(--sub);max-width:720px}
+  .badges{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+  .badge{font-size:12.5px;padding:6px 14px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--sub)}
+  .badge b{color:var(--gold);font-weight:600}
+
+  /* ---------- Strategy strip ---------- */
+  .strategy{margin:34px 0;padding:22px 26px;border-radius:var(--radius);background:linear-gradient(135deg,rgba(212,175,106,.12),rgba(212,175,106,.03) 60%);border:1px solid rgba(212,175,106,.35)}
+  .strategy .lbl{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:8px}
+  .strategy p{font-size:16.5px}
+  .strategy p b{color:var(--gold2)}
+
+  /* ---------- Timeline spine ---------- */
+  .section{margin-top:52px}
+  .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+  .sec-head .idx{width:30px;height:30px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--gold);font-size:14px}
+  .sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+
+  /* Timeline horizontal */
+  .timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin:26px 0 8px;position:relative}
+  .tl-node{position:relative;padding:0 12px}
+  .tl-node::before{content:"";position:absolute;top:17px;left:0;right:0;height:2px;background:var(--line)}
+  .tl-node:first-child::before{left:50%}
+  .tl-node:last-child::before{right:50%}
+  .tl-dot{width:14px;height:14px;border-radius:50%;background:var(--gold);position:relative;z-index:1;margin:10px auto 12px;box-shadow:0 0 0 5px rgba(212,175,106,.15)}
+  .tl-yr{text-align:center;font-size:13px;font-weight:700;color:var(--gold2)}
+  .tl-lbl{text-align:center;font-size:11.5px;color:var(--dim);margin-top:3px}
+
+  /* ---------- Path cards ---------- */
+  .paths{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:26px}
+  .path{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .18s ease,border-color .18s ease}
+  .path:hover{transform:translateY(-3px)}
+  .path-top{padding:16px 16px 14px;cursor:pointer;user-select:none}
+  .path-num{font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:6px}
+  .path-title{font-size:15.5px;font-weight:700;line-height:1.3;margin-bottom:6px}
+  .path-sub{font-size:12px;color:var(--sub);line-height:1.45}
+  .path-license{margin-top:10px;font-size:11px;padding:4px 10px;border-radius:999px;display:inline-block;background:var(--panel2);border:1px solid var(--line);color:var(--dim)}
+  .path-license.hi{color:var(--gold);border-color:rgba(212,175,106,.4)}
+  .path-license.lo{color:var(--c4);border-color:rgba(95,216,168,.35)}
+  .path-body{display:none;border-top:1px solid var(--line);padding:8px 16px 18px;background:var(--panel2)}
+  .path.open .path-body{display:block}
+  .path-arrow{float:right;color:var(--dim);font-size:13px;transition:transform .2s}
+  .path.open .path-arrow{transform:rotate(180deg)}
+
+  /* Stage rows inside a path */
+  .stage{padding:14px 0;border-bottom:1px solid var(--line)}
+  .stage:last-child{border-bottom:none}
+  .stage-range{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px}
+  .stage-role{font-size:13.5px;font-weight:600;margin-bottom:6px;color:var(--txt)}
+  .stage-role span{color:var(--sub);font-weight:400}
+  .stage-skill{font-size:12px;color:var(--sub);margin-bottom:8px}
+  .stage-skill b{color:var(--txt)}
+  .job-link{display:block;font-size:12px;color:var(--c1);text-decoration:none;padding:5px 0;border-bottom:1px dashed var(--line)}
+  .job-link:hover{color:var(--gold2)}
+  .job-link svg{vertical-align:-1px;margin-right:5px}
+
+  /* color per path */
+  .p1 .path-num{color:var(--c1)} .p1 .tl-dot{background:var(--c1);box-shadow:0 0 0 5px rgba(124,159,255,.15)}
+  .p2 .path-num{color:var(--c2)} .p2 .tl-dot{background:var(--c2);box-shadow:0 0 0 5px rgba(180,140,255,.15)}
+  .p3 .path-num{color:var(--c3)} .p3 .tl-dot{background:var(--c3);box-shadow:0 0 0 5px rgba(255,159,110,.15)}
+  .p4 .path-num{color:var(--c4)} .p4 .tl-dot{background:var(--c4);box-shadow:0 0 0 5px rgba(95,216,168,.15)}
+  .p5 .path-num{color:var(--c5)} .p5 .tl-dot{background:var(--c5);box-shadow:0 0 0 5px rgba(255,124,156,.15)}
+  .p1{border-top:3px solid var(--c1)} .p2{border-top:3px solid var(--c2)} .p3{border-top:3px solid var(--c3)} .p4{border-top:3px solid var(--c4)} .p5{border-top:3px solid var(--c5)}
+
+  /* ---------- Skills ---------- */
+  .skills{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .skill{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .skill .lv{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.1em;margin-bottom:8px}
+  .skill h3{font-size:15px;font-weight:700;margin-bottom:8px}
+  .skill p{font-size:12.5px;color:var(--sub)}
+  .skill code{background:var(--panel2);padding:2px 7px;border-radius:5px;font-size:11.5px;color:var(--gold2)}
+
+  /* ---------- Footer ---------- */
+  footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);color:var(--dim);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+  @media(max-width:960px){
+    .paths{grid-template-columns:1fr 1fr}
+    .timeline{grid-template-columns:repeat(3,1fr)}
+    .skills{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:600px){
+    .paths{grid-template-columns:1fr}
+    .skills{grid-template-columns:1fr}
+    h1{font-size:30px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Career Strategy · RYC</div>
+    <h1>RYC 职业规划思维导图</h1>
+    <p class="tagline">RISD 室内设计背景 · 无建筑师学位 · 设计+AI 混合能力 → 20 年五条路径,每条路径标注真实公司、真实职位、LinkedIn 链接与节点能力锻炼。</p>
+    <div class="badges">
+      <span class="badge">当前: Luxury Residential · <b>~$80K</b></span>
+      <span class="badge">短板: Communication / 美国本土人脉</span>
+      <span class="badge">学位: RISD Interior Architecture (BFA/MDes)</span>
+      <span class="badge">策略: 借大平台 → 补能力 → 转 ownership</span>
+    </div>
+  </header>
+
+  <div class="strategy">
+    <div class="lbl">Core Strategy · 核心战略</div>
+    <p>前 5 年 <b>借大平台绕开弱项</b>(不自己获客),5–10 年补 <b>communication / business</b>,10 年后把平台积累转成 <b>management / capital / ownership</b>。无建筑学位 → 所有路径按"无 RA 也可行"设计。</p>
+  </div>
+
+  <!-- ============ Timeline ============ -->
+  <div class="section">
+    <div class="sec-head"><div class="idx">1</div><h2>整体时间轴</h2></div>
+    <div class="timeline">
+      <div class="tl-node"><div class="tl-dot"></div><div class="tl-yr">NOW</div><div class="tl-lbl">RISD + 奖项 + Luxury Residential</div></div>
+      <div class="tl-node"><div class="tl-dot"></div><div class="tl-yr">0–3 年</div><div class="tl-lbl">Gensler / SOM / Rockwell 大平台</div></div>
+      <div class="tl-node"><div class="tl-dot"></div><div class="tl-yr">3–7 年</div><div class="tl-lbl">Designer → Design / Project Manager</div></div>
+      <div class="tl-node"><div class="tl-dot"></div><div class="tl-yr">7–12 年</div><div class="tl-lbl">Director / Sr Manager · 甲方视角</div></div>
+      <div class="tl-node"><div class="tl-dot"></div><div class="tl-yr">12–20 年</div><div class="tl-lbl">VP / Head / 自营 / Founder</div></div>
+    </div>
+  </div>
+
+  <!-- ============ Paths ============ -->
+  <div class="section">
+    <div class="sec-head"><div class="idx">2</div><h2>五条路径 · 点击展开每个节点的真实职位</h2></div>
+    <div class="paths">
+
+      <!-- Path 1 -->
+      <div class="path p1" onclick="toggle(this)">
+        <div class="path-top">
+          <span class="path-arrow">▾</span>
+          <div class="path-num">PATH 01</div>
+          <div class="path-title">Developer / Tech Real Estate 高管</div>
+          <div class="path-sub">VP Design & Development · Global Head of Workplace Design · 终局: 管资本 + 项目组合</div>
+          <div class="path-license hi">RA: 强烈建议但非必须</div>
+        </div>
+        <div class="path-body">
+          <div class="stage">
+            <div class="stage-range">0–3 年 · Technical execution</div>
+            <div class="stage-role">Architectural / Interior Designer <span>@ Gensler · SOM · Rockwell</span></div>
+            <div class="stage-skill"><b>能力:</b> CD / CA / consultant coordination / code / MEP / construction</div>
+            <a class="job-link" href="https://www.linkedin.com/jobs/view/interior-designer-mid-level-at-gensler-4414909688" target="_blank">↗ Gensler — Interior Designer (Mid Level)</a>
+            <a class="job-link" href="https://www.linkedin.com/jobs/view/design-technology-specialist-at-rockwell-group-4449770238" target="_blank">↗ Rockwell Group — Design Technology Specialist</a>
+          </div>
+          <div class="stage">
+            <div class="stage-range">3–7 年 · Project ownership</div>
+            <div class="stage-role">Project Manager / Design Manager / Owner's Rep <span>@ Related · Tishman · Amazon GREF</span></div>
+            <div class="stage-skill"><b>能力:</b> budget / schedule / consultants / contractors / change orders / procurement</div>
+            <a class="job-link" href="https://www.linkedin.com/jobs/view/design-manager-amer-portfolio-design-sustainability-engineering-at-amazon-4" target="_blank">↗ Amazon — Design Manager, AMER Portfolio (GREF)</a>
+            <a class="job-link" href="https://uk.linkedin.com/jobs/view/director-design-and-construction-at-tishman-speyer-4440261591" target="_blank">↗ Tishman Speyer — Director, Design and Construction</a>
+          </div>
+          <div class="stage">
+            <div class="stage-range">7–12 年 · Business judgment</div>
+            <div class="stage-role">Sr Design Manager / Development Manager <span>@ Amazon GREF · Google REWS</span></div>
+            <div class="stage-skill"><b>能力:</b> ROI / capex / NPV / risk / value engineering / financial trade-offs</div>
+            <a class="job-link" href="https://www.linkedin.com/jobs/view/operations-lead-real-estate-design-and-delivery-at-google-4444540405" target="_blank">↗ Google — Operations Lead, Real Estate Design &amp; Delivery</a>
+            <a class="job-link" href="https://www.linkedin.com/jobs/view/director-senior-director-development-at-tishman-speyer-4438364081" target="_blank">↗ Tishman Speyer — Director/Sr Director, Development</a>
+          </div>
+          <div class="stage">
+            <div class="stage-range">12–20 年 · Capital + Leadership</div>
+            <div class="stage-role">Director → VP → Head of Design &amp; Development</div>
+            <div class="stage-skill"><b>能力:</b> $100M+ capital program · decision maker</div>
+            <a class="job-link" href="https://www.linkedin.com/jobs/view/vice-president-design-at-extell-4382515888" target="_blank">↗ Extell — Vice President, Design (NYC) · $225K–275K</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Path 2 -->
+      <div class="path p2" onclick="toggle(this)">
+        <div class="path-top">
+          <span class="path-arrow">▾</span>
+          <div class="path-num">PATH 02</div>
+          <div class="path-title">Luxury Brand 全球设计高管</div>
+          <div class="path-sub">Global Head of Store Design · VP Store Planning · 最适合当前短板的路线</div>
+          <div class="path-license lo">RA: 推荐但非必须</div>
+        </div>
+        <div class="path-body">
+          <div class="stage">
+            <div class="stage-range">0–3 年 · Luxury commercial portfolio</div>
+            <div class="stage-role">Interior / Hospitality / Retail Designer <span>@ Rockwell · Gensler Retail</span></div>
+            <div class="stage-skill"><b>能力:</b> 补 Retail / Restaurant / Hotel / Flagship / Commercial construction</div>
+            <a class="job-link" href="https://phe.tbe.taleo.net/phe02/ats/careers/v2/viewRequisition?org=ROCKGROU&cws=37&rid=109" target="_blank">↗ Rockwell Group — Interior Designer (NYC)</a>
+          </div>
+          <div class="stage">
+            <div class="stage-range">3–6 年 · Brand translation</div>
+            <div class="stage-role">Store Design Architect / Store Designer <span>@ Tiffany · Loro Piana</span></div>
+            <div class="stage-skill"><b>能力:</b> global brand concept → physical space</div>
+            <a class="job-link" href="https://www.linkedin.com/jobs/view/architect-facades-special-projects-at-tiffany-co-4427373778" target="_blank">↗ Tiffany &amp; Co. — Architect, Facades &amp; Special Projects</a>
+            <a class="job-link" href="https://bebee.com/us/jobs/consultant-store-design-architect-tiffany-co-new-york-ny--t7xk-754145500" target="_blank">↗ Tiffany &amp; Co. — Consultant, Store Design Architect</a>
+          </div>
+          <div class="stage">
+            <div class="stage-range">6–12 年 · Multi-project management</div>
+            <div class="stage-role">Store Planning Manager / Sr Manager Store Design</div>
+            <div class="stage-skill"><b>能力:</b> 同时管 NYC / Miami / LA / Toronto + budget + rollout + vendors</div>
+            <a class="job-link" href="https://www.linkedin.com/jobs/view/director-exceptional-flagships-store-planning-at-louis-vuitton-4396081176" target="_blank">↗ Louis Vuitton — Director, Exceptional Flagships, Store Planning</a>
+          </div>
+          <div class="stage">
+            <div class="stage-range">12–20 年 · Executive communication</div>
+            <div class="stage-role">Global Director / VP Store Design</div>
+            <div class="stage-skill"><b>能力:</b> 管理团队 + Paris HQ 协作 · 十年时间窗口补短板</div>
+            <a class="job-link" href="https://www.linkedin.com/jobs/view/director-visual-merchandising-store-design-at-guerlain-4430150371" target="_blank">↗ Guerlain — Director, Visual Merchandising &amp; Store Design · $150K–160K</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Path 3 -->
+      <div class="path p3" onclick="toggle(this)">
+        <div class="path-top">
+          <span class="path-arrow">▾</span>
+          <div class="path-num">PATH 03</div>
+          <div class="path-title">自己的 Luxury Design + Development Business</div>
+          <div class="path-sub">财富上限最高 · 但绝不能现在直接走</div>
+          <div class="path-license hi">RA: 做 Architecture 则必须</div>
+        </div>
+        <div class="path-body">
+          <div class="stage">
+            <div class="stage-range">0–4 年 · Execution</div>
+            <div class="stage-role">大平台把项目做扎实 <span>@ Gensler · Rockwell</span></div>
+            <div class="stage-skill"><b>能力:</b> 复杂项目全流程 execution,同时决定是否评估 RA 替代路径</div>
+          </div>
+          <div class="stage">
+            <div class="stage-range">4–8 年 · Client-side thinking</div>
+            <div class="stage-role">甲方视角 <span>@ Tiffany · Related</span></div>
+            <div class="stage-skill"><b>能力:</b> 理解"客户为什么花钱" · budget / procurement / contractor / ROI</div>
+          </div>
+          <div class="stage">
+            <div class="stage-range">8–12 年 · Network building</div>
+            <div class="stage-role">Design Director / Development Manager <span>@ Related / Tishman / LVMH</span></div>
+            <div class="stage-skill"><b>能力:</b> 积累 developer / contractor / broker / fabricator / PR / photographer 网络</div>
+          </div>
+          <div class="stage">
+            <div class="stage-range">12–20 年 · Client ownership</div>
+            <div class="stage-role">Own Studio → Development / Co-investment</div>
+            <div class="stage-skill"><b>能力:</b> Design fee + Architecture + Procurement margin + Product + Owner rep + Co-investment</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Path 4 -->
+      <div class="path p4" onclick="toggle(this)">
+        <div class="path-top">
+          <span class="path-arrow">▾</span>
+          <div class="path-num">PATH 04</div>
+          <div class="path-title">Design × Tech / AI</div>
+          <div class="path-sub">夫妻组合隐藏 option · Founder / Product Executive</div>
+          <div class="path-license lo">RA: 基本不重要</div>
+        </div>
+        <div class="path-body">
+          <div class="stage">
+            <div class="stage-range">0–4 年 · Workflow pain points</div>
+            <div class="stage-role">Design Technology Specialist <span>@ Rockwell · Gensler DT</span></div>
+            <div class="stage-skill"><b>能力:</b> Revit automation / FF&amp;E / material library / BIM / procurement — "我知道哪里特别傻逼"</div>
+            <a class="job-link" href="https://www.linkedin.com/jobs/view/design-technology-specialist-at-rockwell-group-4449770238" target="_blank">↗ Rockwell Group — Design Technology Specialist</a>
+            <a class="job-link" href="https://www.linkedin.com/jobs/view/design-technologist-at-shared-context-lab-4414985778" target="_blank">↗ Design Technologist — Shared Context Lab</a>
+          </div>
+          <div class="stage">
+            <div class="stage-range">4–8 年 · Product thinking</div>
+            <div class="stage-role">她 Domain expert + 他 Software/AI <span>· 参考 Autodesk 生态</span></div>
+            <div class="stage-skill"><b>能力:</b> "这个问题全球 100,000 个 designer 都有" — 从内部工具到产品化</div>
+          </div>
+          <div class="stage">
+            <div class="stage-range">8–15 年 · Founder / Product Executive</div>
+            <div class="stage-role">product-market fit → 创业</div>
+            <div class="stage-skill"><b>定位:</b> Technology 是其他所有路径的 multiplier,不是初始赛道</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Path 5 -->
+      <div class="path p5" onclick="toggle(this)">
+        <div class="path-top">
+          <span class="path-arrow">▾</span>
+          <div class="path-num">PATH 05</div>
+          <div class="path-title">大型 Architecture Firm Principal</div>
+          <div class="path-sub">保底路线 · 正面撞最大短板,排名垫底</div>
+          <div class="path-license hi">RA: 基本属于核心资格</div>
+        </div>
+        <div class="path-body">
+          <div class="stage">
+            <div class="stage-range">0–4 年 · Architecture fundamentals</div>
+            <div class="stage-role">Architectural Designer <span>@ SOM · Gensler</span></div>
+            <div class="stage-skill"><b>能力:</b> 技术基础 + AXP / ARE(无 NAAB 学位需评估替代路径)</div>
+          </div>
+          <div class="stage">
+            <div class="stage-range">4–8 年 · Delivery</div>
+            <div class="stage-role">Project Architect / PM <span>@ Gensler · SOM</span></div>
+            <div class="stage-skill"><b>能力:</b> 独立带项目</div>
+          </div>
+          <div class="stage">
+            <div class="stage-range">8–15 年 · People management</div>
+            <div class="stage-role">Studio Director / Design Director <span>@ Gensler · Rockwell</span></div>
+            <div class="stage-skill"><b>能力:</b> 5 → 10 → 30 人团队</div>
+          </div>
+          <div class="stage">
+            <div class="stage-range">15–20 年 · Business development</div>
+            <div class="stage-role">Principal / Partner</div>
+            <div class="stage-skill"><b>能力:</b> pitch / network / sell / retain clients — 最终撞 communication 短板</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ Skills ============ -->
+  <div class="section">
+    <div class="sec-head"><div class="idx">3</div><h2>贯穿全程的能力锻炼</h2></div>
+    <div class="skills">
+      <div class="skill">
+        <div class="lv">LEVEL 1</div>
+        <h3>Project communication</h3>
+        <p>What's the issue / What's my recommendation / What's the next step — <code>90 秒说清楚</code></p>
+      </div>
+      <div class="skill">
+        <div class="lv">LEVEL 2</div>
+        <h3>Design defense</h3>
+        <p>"We considered A and B. I recommend B for three reasons..." + <code>三个 bullet</code></p>
+      </div>
+      <div class="skill">
+        <div class="lv">LEVEL 3</div>
+        <h3>Assertive disagreement</h3>
+        <p>I don't recommend that approach / If schedule is priority → A; If quality → B — <code>决定 management ceiling</code></p>
+      </div>
+      <div class="skill">
+        <div class="lv">BUSINESS</div>
+        <h3>Financial literacy</h3>
+        <p>NPV / ROI / capex / operating cost / sensitivity / risk — 能跟 CFO 谈 <code>trade-off</code> 而非"更漂亮"</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>RYC Career Map · 数据查证于 2026-08 · 所有 LinkedIn 链接为真实在招职位</span>
+    <span>核心理念: 训练的不是英语像美国人,而是 speak up · disagree · stand one's ground</span>
+  </footer>
+</div>
+
+<script>
+function toggle(el){
+  const isOpen = el.classList.contains('open');
+  document.querySelectorAll('.path.open').forEach(p=>p.classList.remove('open'));
+  if(!isOpen) el.classList.add('open');
+}
+</script>
+</body>
+</html>
